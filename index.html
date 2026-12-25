@@ -131,9 +131,9 @@ async function recomendar(m){
   $('msg').textContent='Analisando a faixa…';
   const limpa=t=>t.replace(/["\\]/g,' ').replace(/\(.*?\)| - .*$/g,'').trim();
   const q=`recording:"${limpa(m.title)}" AND artist:"${m.artist.name.replace(/["\\]/g,' ')}"`;
-  const mb=await json('https://musicbrainz.org/ws/2/recording?fmt=json&limit=25&query='+encodeURIComponent(q));
+  const mb=await json('/api/mb?query='+encodeURIComponent(q));
   const iguais=(mb?.recordings||[]).filter(r=>norm(r.title)===norm(m.title));
-  if(!iguais.length){$('msg').textContent='Não achei dados dessa faixa para comparar.';return}
+  if(!iguais.length) return reserva(m,atual);
   const ids=iguais.slice(0,8).map(r=>r.id), artista=iguais[0]['artist-credit'][0].artist.id;
 
   const [faixas,artistas]=await Promise.all([
@@ -172,9 +172,29 @@ async function recomendar(m){
     por.textContent=[c.forca?'quem ouve uma ouve a outra':'artista próximo',c.comuns.slice(0,3).join(', '),c.ano||''].filter(Boolean).join(' · ');
     li.children[1].append(por); return li;
   }));
+  if(!itens.length) return reserva(m,atual);
   if(atual!==+$('base').dataset.busca) return;
   $('lista').replaceChildren(...itens);
   $('msg').textContent=itens.length?'Parecidas, da mais próxima para a menos:':'Não achei músicas parecidas o bastante. Prefiro não chutar.';
+}
+
+// Plano B: artistas próximos, só com lançamentos da mesma época
+async function reserva(m,atual){
+  const album=id=>deezer('album/'+id).catch(()=>({}));
+  const ano=a=>parseInt(a.release_date)||0;
+  const [base,rel]=await Promise.all([album(m.album.id),deezer(`artist/${m.artist.id}/related?limit=8`)]);
+  const tops=await Promise.all(rel.data.map(a=>deezer(`artist/${a.id}/top?limit=3`).catch(()=>({data:[]}))));
+  const boas=[];
+  for(const x of tops.flatMap(t=>t.data)){
+    if(boas.length===10) break;
+    if(boas.filter(b=>b.artist.id===x.artist.id).length>1) continue;
+    const a=await album(x.album.id);
+    if(ano(base)&&ano(a)&&Math.abs(ano(base)-ano(a))>10) continue;
+    boas.push(x);
+  }
+  if(atual!==+$('base').dataset.busca) return;
+  $('lista').replaceChildren(...boas.map(x=>item(x)));
+  $('msg').textContent=boas.length?'Há poucos dados sobre essa faixa, então estas são de artistas próximos, da mesma época:':'Não achei músicas parecidas. Prefiro não chutar.';
 }
 
 async function identificar(v){
