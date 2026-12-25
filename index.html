@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camila te amo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Young+Serif&family=Work+Sans:wght@400;600&display=swap');
+:root{color-scheme:light dark;--bg:#f3efe4;--ink:#1d1b17;--acc:#b8321f;--soft:#6b665b}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1916;--ink:#eee9dc;--acc:#f0705a;--soft:#a29c8e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Work Sans',system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:40px 20px}
+h1{font:400 clamp(2.6rem,11vw,4.8rem)/.95 'Young Serif',Georgia,serif;margin:0 0 24px;border-bottom:6px double;padding-bottom:20px}
+h1::first-letter{color:var(--acc)}
+nav{display:flex;gap:24px;margin-bottom:20px}
+nav button{background:none;color:var(--soft);border:0;border-bottom:3px solid transparent;padding:4px 0;font:600 1rem inherit;cursor:pointer}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+form{display:flex;flex-wrap:wrap;gap:12px}
+input,textarea{flex:1 1 260px;width:100%;background:none;color:inherit;border:0;border-bottom:2px solid;padding:10px 0;font:inherit}
+#b,#g,li button{background:var(--ink);color:var(--bg);border:0;padding:12px 22px;font:600 .95rem inherit;cursor:pointer}
+#g{margin-top:12px}
+button:disabled{opacity:.5}
+p{color:var(--soft)}
+ul{list-style:none;padding:0;counter-reset:f}
+li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--soft)}
+#lista li::before,#gl li::before{counter-increment:f;content:counter(f);font:1.3rem 'Young Serif',serif;color:var(--acc);min-width:1.6em}
+#base li{border-bottom:3px solid var(--acc)}
+li img{width:56px;height:56px}
+li img[src=""]{visibility:hidden}
+li div{flex:1;min-width:0}
+li strong{display:block;font:400 1.1rem 'Young Serif',serif}
+li small{display:block;color:var(--soft)}
+a{color:inherit;font-size:.85rem}
+audio{width:100%;height:32px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Camila te amo</h1>
+<nav><button type="button" id="t1" aria-pressed="true">Por música</button><button type="button" id="t2" aria-pressed="false">Meu gosto</button></nav>
+<section id="s1">
+<p>Cole o link de uma música (YouTube ou Spotify), ou escreva o nome e o artista.</p>
+<form id="f">
+<input id="q" required placeholder="Link ou nome da música" aria-label="Link ou nome da música">
+<button id="b">Buscar parecidas</button>
+</form>
+<p id="msg" role="status"></p>
+<ul id="base"></ul>
+<ul id="lista"></ul>
+</section>
+<section id="s2" hidden>
+<p>Escreva os artistas que você mais ouve, um por linha (até 5). Se usa o Last.fm, copie da parte “Top Artists” do seu perfil.</p>
+<textarea id="arts" rows="5" aria-label="Artistas favoritos, um por linha"></textarea>
+<button type="button" id="g">Recomendar para mim</button>
+<p id="gmsg" role="status"></p>
+<ul id="gl"></ul>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let n=0;
+
+// O catálogo (Deezer) é consultado por JSONP (sem chave e sem servidor)
+function deezer(path){
+  return new Promise((ok,erro)=>{
+    const cb='dz'+(++n), s=document.createElement('script');
+    const fim=()=>{clearTimeout(t);s.remove();delete window[cb]};
+    const t=setTimeout(()=>{fim();erro(Error('A busca demorou a responder. Tente de novo.'))},10000);
+    window[cb]=d=>{fim();d.error?erro(Error('Não encontrei essa música.')):ok(d)};
+    s.onerror=()=>{fim();erro(Error('Sem conexão com a busca.'))};
+    s.src='https://api.deezer.com/'+path+(path.includes('?')?'&':'?')+'output=jsonp&callback='+cb;
+    document.body.appendChild(s);
+  });
+}
+
+// Descobre o nome da música a partir de um link, tentando mais de um serviço
+async function nomeDoLink(link){
+  const u=new URL(link);
+  if(u.hostname.includes('spotify')) link='https://open.spotify.com'+u.pathname.replace(/\/intl-\w+/,'');
+  const e=encodeURIComponent(link);
+  const apis=u.hostname.includes('spotify')
+    ?['https://open.spotify.com/oembed?url=','https://noembed.com/embed?url=']
+    :['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url='];
+  for(const api of apis){
+    try{
+      const d=await (await fetch(api+e)).json();
+      if(!d.title) continue;
+      const autor=(d.author_name||'').replace(/ - Topic$/,'');
+      const titulo=d.title.replace(/\(.*?\)|\[.*?\]|\|.*$/g,' ')
+        .replace(/\b(official|oficial|music video|video|vídeo|clipe|lyrics|letra|legendado|ao vivo)\b/gi,' ')
+        .replace(/\b(ft|feat)\b.*$/i,' ').replace(/[\-–—"“”]/g,' ').replace(/\s+/g,' ').trim();
+      // Canais "Topic" têm o nome do artista; nos outros, o título vem primeiro
+      return /Topic$/.test(d.author_name||'')?[autor+' '+titulo,titulo]:[titulo,titulo+' '+autor,titulo.split(' ').slice(0,4).join(' ')];
+    }catch{}
+  }
+  throw Error('Não consegui ler esse link. Escreva o nome da música e o artista.');
+}
+
+function item(m,botao){
+  const li=document.createElement('li'), img=new Image(), div=document.createElement('div');
+  img.src=m.album.cover_small; img.alt='';
+  const t=document.createElement('strong'), a=document.createElement('small');
+  t.textContent=m.title; a.textContent=m.artist.name;
+  div.append(t,a);
+  if(m.preview){const p=new Audio(m.preview);p.controls=true;p.preload='none';div.append(p)}
+  li.append(img,div);
+  if(botao){const x=document.createElement('button');x.textContent=botao[0];x.onclick=botao[1];li.append(x)}
+  else{const q=encodeURIComponent(m.artist.name+' '+m.title);
+    for(const [nome,url] of [['YouTube','https://www.youtube.com/results?search_query='],['Spotify','https://open.spotify.com/search/']]){
+      const l=document.createElement('a');l.href=url+q;l.target='_blank';l.textContent=nome;li.append(l)}}
+  return li;
+}
+
+
+const LB='https://labs.api.listenbrainz.org', API='https://api.listenbrainz.org/1';
+const ALG='session_based_days_9000_session_300_contribution_5_threshold_15_limit_50_skip_30';
+const norm=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\(.*?\)|\[.*?\]| - .*(remaster|live|version).*$/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const json=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+// Etiquetas amplas demais para dizer que duas músicas se parecem
+const AMPLAS=['rock','pop','music','english','american','british','favorites'];
+
+function dados(info){
+  const tags=[...(info?.tag?.recording||[]),...(info?.tag?.artist||[])].map(t=>t.tag.toLowerCase());
+  return {tags:[...new Set(tags)].filter(t=>!AMPLAS.includes(t)&&!/^\d/.test(t)),ano:info?.release?.year||0};
+}
+
+async function recomendar(m){
+  const atual=++n; $('base').dataset.busca=atual;
+  $('lista').replaceChildren(); $('base').replaceChildren(item(m));
+  $('msg').textContent='Analisando a faixa…';
+  const limpa=t=>t.replace(/["\\]/g,' ').replace(/\(.*?\)| - .*$/g,'').trim();
+  const q=`recording:"${limpa(m.title)}" AND artist:"${m.artist.name.replace(/["\\]/g,' ')}"`;
+  const mb=await json('https://musicbrainz.org/ws/2/recording?fmt=json&limit=25&query='+encodeURIComponent(q));
+  const iguais=(mb?.recordings||[]).filter(r=>norm(r.title)===norm(m.title));
+  if(!iguais.length){$('msg').textContent='Não achei dados dessa faixa para comparar.';return}
+  const ids=iguais.slice(0,8).map(r=>r.id), artista=iguais[0]['artist-credit'][0].artist.id;
+
+  const [faixas,artistas]=await Promise.all([
+    json(`${LB}/similar-recordings/json?recording_mbids=${ids}&algorithm=${ALG}`),
+    json(`${LB}/similar-artists/json?artist_mbids=${artista}&algorithm=${ALG}`)]);
+  const cand=new Map();
+  const add=(id,t,a,forca)=>{const k=norm(a)+'|'+norm(t);if(id&&t&&a&&norm(t)!==norm(m.title)&&!cand.has(k))cand.set(k,{id,t,a,forca})};
+  const linhas=(faixas||[]).filter(x=>x.recording_mbid);
+  const max=Math.max(1,...linhas.map(x=>x.score));
+  for(const x of linhas.sort((a,b)=>b.score-a.score).slice(0,30)) add(x.recording_mbid,x.recording_name,x.artist_credit_name,x.score/max);
+  const perto=(artistas||[]).filter(x=>x.artist_mbid&&x.artist_mbid!==artista).slice(0,6);
+  const tops=await Promise.all(perto.map(a=>json(`${API}/popularity/top-recordings-for-artist/${a.artist_mbid}`)));
+  for(const lista of tops) for(const x of (lista||[]).slice(0,4)) add(x.recording_mbid,x.recording_name,x.artist_name,0);
+
+  const lista=[...cand.values()].slice(0,45);
+  const meta=await json(`${API}/metadata/recording/?inc=artist+tag+release&recording_mbids=${[ids[0],...lista.map(c=>c.id)]}`)||{};
+  const base=dados(meta[ids[0]]);
+  for(const c of lista){
+    const d=dados(meta[c.id]);
+    c.comuns=d.tags.filter(t=>base.tags.includes(t));
+    c.epoca=!base.ano||!d.ano||Math.abs(base.ano-d.ano)<=10;
+    c.ano=d.ano;
+    c.nota=.6*c.forca+.4*Math.min(c.comuns.length/3,1);
+  }
+  // Corta o que é de outra época ou só parece no nome do gênero
+  const usados={}, boas=[];
+  for(const c of lista.filter(c=>c.epoca&&(c.comuns.length||c.forca>.3)).sort((a,b)=>b.nota-a.nota)){
+    if((usados[c.a]=(usados[c.a]||0)+1)>2) continue;
+    boas.push(c); if(boas.length===10) break;
+  }
+  const itens=await Promise.all(boas.map(async c=>{
+    const d=await deezer('search?limit=3&q='+encodeURIComponent(c.a+' '+c.t)).catch(()=>({data:[]}));
+    const x=d.data.find(x=>norm(x.artist.name)===norm(c.a));
+    const li=item({title:c.t,artist:{name:c.a},album:{cover_small:x?x.album.cover_small:''},preview:x?.preview});
+    const por=document.createElement('small');
+    por.textContent=[c.forca?'quem ouve uma ouve a outra':'artista próximo',c.comuns.slice(0,3).join(', '),c.ano||''].filter(Boolean).join(' · ');
+    li.children[1].append(por); return li;
+  }));
+  if(atual!==+$('base').dataset.busca) return;
+  $('lista').replaceChildren(...itens);
+  $('msg').textContent=itens.length?'Parecidas, da mais próxima para a menos:':'Não achei músicas parecidas o bastante. Prefiro não chutar.';
+}
+
+async function identificar(v){
+  if(!/^https?:/.test(v)) return (await deezer('search?limit=1&q='+encodeURIComponent(v))).data[0];
+  if(!/(youtube\.com|youtu\.be|spotify\.com)/.test(v)) throw Error('Use um link do YouTube ou do Spotify.');
+  const s=await json('/api/ler?url='+encodeURIComponent(v));
+  const termos=s?.titulo?[s.artista+' '+s.titulo]:[].concat(await nomeDoLink(v));
+  for(const t of termos){
+    const r=(await deezer('search?limit=10&q='+encodeURIComponent(t))).data;
+    const x=r.find(x=>s?.titulo
+      ?norm(x.artist.name)===norm(s.artista)&&norm(x.title)===norm(s.titulo)
+      :norm(t).includes(norm(x.artist.name))&&norm(t).includes(norm(x.title)));
+    if(x) return x;
+  }
+}
+
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  $('b').disabled=true; $('msg').textContent='Lendo o link…';
+  $('base').replaceChildren(); $('lista').replaceChildren();
+  try{
+    const m=await identificar($('q').value.trim());
+    if(!m) throw Error('Não consegui identificar a faixa com segurança. Escreva o nome e o artista.');
+    await recomendar(m);
+  }catch(err){$('msg').textContent=err.message}
+  $('b').disabled=false;
+};
+
+for(const i of [1,2]) $('t'+i).onclick=()=>{for(const j of [1,2]){$('s'+j).hidden=i!==j;$('t'+j).setAttribute('aria-pressed',i===j)}};
+
+$('g').onclick=async()=>{
+  const nomes=$('arts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,5);
+  $('gl').replaceChildren();
+  if(!nomes.length){$('gmsg').textContent='Escreva pelo menos um artista.';return}
+  $('g').disabled=true; $('gmsg').textContent='Procurando…';
+  try{
+    const favs=(await Promise.all(nomes.map(x=>deezer('search/artist?limit=1&q='+encodeURIComponent(x))))).map(d=>d.data[0]).filter(Boolean);
+    const meus=new Set(favs.map(a=>a.id)), votos=new Map();
+    for(const f of favs){
+      for(const a of (await deezer(`artist/${f.id}/related?limit=8`)).data){
+        if(meus.has(a.id)) continue;
+        const v=votos.get(a.id)||{a,de:[]}; v.de.push(f.name); votos.set(a.id,v);
+      }
+    }
+    const top=[...votos.values()].sort((x,y)=>y.de.length-x.de.length).slice(0,10);
+    const itens=await Promise.all(top.map(async v=>{
+      const m=(await deezer(`artist/${v.a.id}/top?limit=1`)).data[0];
+      if(!m) return null;
+      const li=item(m), por=document.createElement('small');
+      por.textContent='Porque você ouve '+v.de.join(', '); li.children[1].append(por); return li;
+    }));
+    $('gl').replaceChildren(...itens.filter(Boolean));
+    $('gmsg').textContent=top.length?'Você pode gostar:':'Não encontrei esses artistas. Confira os nomes.';
+  }catch(e){$('gmsg').textContent=e.message}
+  $('g').disabled=false;
+};
+</script>
+</body>
+</html>
