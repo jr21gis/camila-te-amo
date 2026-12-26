@@ -3,59 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Camila te amo</title>
+<title>Próxima Faixa</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Young+Serif&family=Work+Sans:wght@400;600&display=swap');
-:root{color-scheme:light dark;--bg:#f3efe4;--ink:#1d1b17;--acc:#b8321f;--soft:#6b665b}
-@media(prefers-color-scheme:dark){:root{--bg:#1a1916;--ink:#eee9dc;--acc:#f0705a;--soft:#a29c8e}}
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Lora:wght@400;700&display=swap');
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Work Sans',system-ui,sans-serif}
-main{max-width:680px;margin:auto;padding:40px 20px}
-h1{font:400 clamp(2.6rem,11vw,4.8rem)/.95 'Young Serif',Georgia,serif;margin:0 0 24px;border-bottom:6px double;padding-bottom:20px}
-h1::first-letter{color:var(--acc)}
-nav{display:flex;gap:24px;margin-bottom:20px}
-nav button{background:none;color:var(--soft);border:0;border-bottom:3px solid transparent;padding:4px 0;font:600 1rem inherit;cursor:pointer}
-nav button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
-form{display:flex;flex-wrap:wrap;gap:12px}
-input,textarea{flex:1 1 260px;width:100%;background:none;color:inherit;border:0;border-bottom:2px solid;padding:10px 0;font:inherit}
-#b,#g,li button{background:var(--ink);color:var(--bg);border:0;padding:12px 22px;font:600 .95rem inherit;cursor:pointer}
-#g{margin-top:12px}
+body{margin:0;font:15px/1.5 'Lora',Georgia,serif;color:#f6ead2;background:radial-gradient(circle at 85% 0,#ffd58a55,transparent 340px),repeating-linear-gradient(90deg,#2f4a47 0 34px,#2b4441 34px 68px);background-color:#2b4441}
+main{max-width:640px;margin:auto;padding:24px 14px 0}
+h1{font:700 clamp(3rem,13vw,4.6rem)/1 'Dancing Script',cursive;text-align:center;margin:0 0 24px;color:#ffe3a3;text-shadow:0 0 18px #ffb34788}
+h2{font:700 1.7rem/1.2 'Dancing Script',cursive;margin:28px 0 10px}
+.madeira{background:repeating-linear-gradient(2deg,#8a5530 0 7px,#7a4927 7px 15px,#93603a 15px 19px);border:3px solid #3b2112;border-radius:14px;box-shadow:0 12px 0 #0004;padding:16px}
+#deck{position:relative;height:250px}
+#disco{position:absolute;left:12px;top:0;width:min(240px,70%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#0e0e0e 0 3px,#272727 3px 4px);animation:gira 1.8s linear infinite paused}
+#capa{width:42%;height:42%;border-radius:50%;background:#d9534f;border:0}
+#capa:not([src]){visibility:hidden}
+#deck.on #disco{animation-play-state:running}
+@keyframes gira{to{transform:rotate(360deg)}}
+#braco{position:absolute;right:12%;top:8px;width:8px;height:165px;background:#ddd;border-radius:4px;box-shadow:2px 3px 4px #0007;transform-origin:50% 6px;transform:rotate(-8deg);transition:transform .7s}
+#braco::before{content:"";position:absolute;left:-12px;top:-10px;width:32px;height:32px;border-radius:50%;background:#bbb;border:4px solid #777}
+#braco::after{content:"";position:absolute;left:-4px;bottom:-14px;width:16px;height:28px;background:#1d1d1d;border-radius:3px}
+#deck.on #braco{transform:rotate(27deg)}
+#play{position:absolute;right:4px;bottom:0;width:48px;height:48px;border-radius:50%;border:4px solid #3b2112;background:#eee;cursor:pointer}
+#nome{margin:12px 0;font:700 1.3rem 'Dancing Script',cursive;text-align:center}
+input{width:100%;font:inherit;padding:8px;border:2px solid #3b2112;border-radius:6px;background:#fbf3dd;color:#1d1b17}
+#b,#g{width:100%;margin-top:10px;padding:10px;font:700 1rem 'Lora',Georgia,serif;border:2px solid #3b2112;border-radius:6px;background:#ffcf6b;color:#2a1a0c;cursor:pointer}
 button:disabled{opacity:.5}
-p{color:var(--soft)}
-ul{list-style:none;padding:0;counter-reset:f}
-li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--soft)}
-#lista li::before,#gl li::before{counter-increment:f;content:counter(f);font:1.3rem 'Young Serif',serif;color:var(--acc);min-width:1.6em}
-#base li{border-bottom:3px solid var(--acc)}
+#estante{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:14px 10px;border-bottom-width:10px}
+.vaga{text-align:center}
+.vaga figure{position:relative;margin:0 0 8px;aspect-ratio:1;border:2px dashed #f6ead277;border-radius:4px;display:grid;place-items:center;font-size:2rem}
+.vaga figure.cheia{border:0;background:repeating-radial-gradient(circle,#0e0e0e 0 3px,#272727 3px 4px);border-radius:50%;animation:entra .5s}
+.vaga img{width:62%;height:62%;border-radius:50%;object-fit:cover}
+@keyframes entra{from{transform:translateY(-24px) rotate(-90deg);opacity:0}}
+.vaga input{padding:4px;font-size:.8rem;text-align:center}
+ul{list-style:none;padding:0;margin:12px 0}
+li{display:flex;gap:12px;padding:10px;margin-bottom:8px;background:#fbf3dd;color:#1d1b17;border-radius:6px}
 li img{width:56px;height:56px}
-li img[src=""]{visibility:hidden}
+li img[src=""]{display:none}
 li div{flex:1;min-width:0}
-li strong{display:block;font:400 1.1rem 'Young Serif',serif}
-li small{display:block;color:var(--soft)}
-a{color:inherit;font-size:.85rem}
-audio{width:100%;height:32px;margin-top:6px}
+li strong{display:block;font:700 1.4rem/1.2 'Dancing Script',cursive}
+li small{display:block}
+li a,li button{font:inherit;font-size:.85rem;margin-right:16px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer}
+li.sec{background:none;color:#ffe3a3;font:700 1.5rem 'Dancing Script',cursive;padding:12px 0 0}
+@media(prefers-reduced-motion:reduce){#disco,.vaga figure.cheia{animation:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Camila te amo</h1>
-<nav><button type="button" id="t1" aria-pressed="true">Por música</button><button type="button" id="t2" aria-pressed="false">Meu gosto</button></nav>
-<section id="s1">
-<p>Cole o link de uma música (YouTube ou Spotify), ou escreva o nome e o artista.</p>
-<form id="f">
-<input id="q" required placeholder="Link ou nome da música" aria-label="Link ou nome da música">
-<button id="b">Buscar parecidas</button>
-</form>
-<p id="msg" role="status"></p>
-<ul id="base"></ul>
-<ul id="lista"></ul>
+<h1>Próxima Faixa</h1>
+<section class="madeira">
+<div id="deck"><div id="disco"><img id="capa" alt=""></div><div id="braco"></div><button type="button" id="play" aria-label="Tocar ou pausar">▶</button></div>
+<div id="nome">Coloque uma música na vitrola</div>
+<form id="f"><input id="q" required placeholder="Link do YouTube ou Spotify, ou o nome" aria-label="Link ou nome da música"><button id="b">Pôr na vitrola</button></form>
 </section>
-<section id="s2" hidden>
-<p>Escreva os artistas que você mais ouve, um por linha (até 5). Se usa o Last.fm, copie da parte “Top Artists” do seu perfil.</p>
-<textarea id="arts" rows="5" aria-label="Artistas favoritos, um por linha"></textarea>
-<button type="button" id="g">Recomendar para mim</button>
-<p id="gmsg" role="status"></p>
-<ul id="gl"></ul>
-</section>
+<p id="msg" role="status"></p><ul id="base"></ul><ul id="lista"></ul>
+<h2>Sua estante</h2>
+<section id="estante" class="madeira"><div class="vaga"><figure id="v1">+</figure><input id="a1" placeholder="Artista 1" aria-label="Artista 1"></div><div class="vaga"><figure id="v2">+</figure><input id="a2" placeholder="Artista 2" aria-label="Artista 2"></div><div class="vaga"><figure id="v3">+</figure><input id="a3" placeholder="Artista 3" aria-label="Artista 3"></div><div class="vaga"><figure id="v4">+</figure><input id="a4" placeholder="Artista 4" aria-label="Artista 4"></div><div class="vaga"><figure id="v5">+</figure><input id="a5" placeholder="Artista 5" aria-label="Artista 5"></div></section>
+<button type="button" id="g">Recomendar pelos meus vinis</button>
+<p id="gmsg" role="status"></p><ul id="gl"></ul>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -97,18 +100,36 @@ async function nomeDoLink(link){
   throw Error('Não consegui ler esse link. Escreva o nome da música e o artista.');
 }
 
+// Um player só: tocar outra música para a anterior
+const som=new Audio(); let tocando;
+function tocar(url,botao,m){
+  if(tocando===botao&&!som.paused) return som.pause();
+  if(tocando) tocando.textContent='▶ ouvir';
+  tocando=botao; som.src=url;
+  if(m.album.cover_small) $('capa').src=m.album.cover_small.replace('56x56','250x250');
+  else $('capa').removeAttribute('src');
+  $('nome').textContent=m.title+' · '+m.artist.name;
+  som.play();
+}
+const estado=on=>{
+  $('deck').className=on?'on':'';
+  $('play').textContent=on?'❚❚':'▶';
+  if(tocando) tocando.textContent=on?'❚❚ pausar':'▶ ouvir';
+};
+som.onplay=()=>estado(true); som.onpause=som.onended=()=>estado(false);
+
 function item(m,botao){
   const li=document.createElement('li'), img=new Image(), div=document.createElement('div');
   img.src=m.album.cover_small; img.alt='';
   const t=document.createElement('strong'), a=document.createElement('small');
   t.textContent=m.title; a.textContent=m.artist.name;
   div.append(t,a);
-  if(m.preview){const p=new Audio(m.preview);p.controls=true;p.preload='none';div.append(p)}
+  if(m.preview){const p=document.createElement('button');p.type='button';p.textContent='▶ ouvir';p.style.marginRight='18px';p.onclick=()=>tocar(m.preview,p,m);div.append(p)}
   li.append(img,div);
   if(botao){const x=document.createElement('button');x.textContent=botao[0];x.onclick=botao[1];li.append(x)}
   else{const q=encodeURIComponent(m.artist.name+' '+m.title);
     for(const [nome,url] of [['YouTube','https://www.youtube.com/results?search_query='],['Spotify','https://open.spotify.com/search/']]){
-      const l=document.createElement('a');l.href=url+q;l.target='_blank';l.textContent=nome;li.append(l)}}
+      const l=document.createElement('a');l.href=url+q;l.target='_blank';l.textContent=nome;l.style.marginRight='16px';div.append(l)}}
   return li;
 }
 
@@ -128,6 +149,11 @@ function dados(info){
 async function recomendar(m){
   const atual=++n; $('base').dataset.busca=atual;
   $('lista').replaceChildren(); $('base').replaceChildren(item(m));
+  // A música buscada vai para o prato da vitrola
+  som.pause(); tocando=null;
+  if(m.preview) som.src=m.preview;
+  if(m.album.cover_small) $('capa').src=m.album.cover_small.replace('56x56','250x250');
+  $('nome').textContent=m.title+' · '+m.artist.name;
   $('msg').textContent='Analisando a faixa…';
   const limpa=t=>t.replace(/["\\]/g,' ').replace(/\(.*?\)| - .*$/g,'').trim();
   const q=`recording:"${limpa(m.title)}" AND artist:"${m.artist.name.replace(/["\\]/g,' ')}"`;
@@ -223,31 +249,54 @@ $('f').onsubmit=async e=>{
   $('b').disabled=false;
 };
 
-for(const i of [1,2]) $('t'+i).onclick=()=>{for(const j of [1,2]){$('s'+j).hidden=i!==j;$('t'+j).setAttribute('aria-pressed',i===j)}};
+$('play').onclick=()=>{if(som.src) som.paused?som.play():som.pause()};
+
+// Ao escrever um artista, o vinil com a foto dele aparece na vaga
+for(const i of [1,2,3,4,5]){
+  let espera;
+  $('a'+i).oninput=()=>{
+    clearTimeout(espera);
+    espera=setTimeout(async()=>{
+      const nome=$('a'+i).value.trim(), vaga=$('v'+i);
+      const a=nome&&(await deezer('search/artist?limit=1&q='+encodeURIComponent(nome)).catch(()=>({data:[]}))).data[0];
+      if(nome!==$('a'+i).value.trim()) return;
+      if(!a){vaga.className='';vaga.textContent='+';return}
+      const foto=new Image(); foto.src=a.picture_medium; foto.alt=a.name; foto.title=a.name;
+      vaga.className='cheia'; vaga.replaceChildren(foto);
+    },600);
+  };
+}
 
 $('g').onclick=async()=>{
-  const nomes=$('arts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,5);
+  const nomes=[1,2,3,4,5].map(i=>$('a'+i).value.trim()).filter(Boolean);
   $('gl').replaceChildren();
   if(!nomes.length){$('gmsg').textContent='Escreva pelo menos um artista.';return}
   $('g').disabled=true; $('gmsg').textContent='Procurando…';
   try{
     const favs=(await Promise.all(nomes.map(x=>deezer('search/artist?limit=1&q='+encodeURIComponent(x))))).map(d=>d.data[0]).filter(Boolean);
-    const meus=new Set(favs.map(a=>a.id)), votos=new Map();
-    for(const f of favs){
-      for(const a of (await deezer(`artist/${f.id}/related?limit=8`)).data){
-        if(meus.has(a.id)) continue;
-        const v=votos.get(a.id)||{a,de:[]}; v.de.push(f.name); votos.set(a.id,v);
-      }
+    const usados=new Set(favs.map(a=>a.id)), grupos=[];
+    const rels=await Promise.all(favs.map(f=>deezer(`artist/${f.id}/related?limit=12`).catch(()=>({data:[]}))));
+    // Cada favorito ganha a própria sequência, sem repetir artista
+    const filas=favs.map(()=>[]);
+    for(let volta=0;volta<4;volta++){
+      favs.forEach((f,i)=>{
+        const a=rels[i].data.find(a=>!usados.has(a.id));
+        if(a){usados.add(a.id);filas[i].push(a)}
+      });
     }
-    const top=[...votos.values()].sort((x,y)=>y.de.length-x.de.length).slice(0,10);
-    const itens=await Promise.all(top.map(async v=>{
-      const m=(await deezer(`artist/${v.a.id}/top?limit=1`)).data[0];
-      if(!m) return null;
-      const li=item(m), por=document.createElement('small');
-      por.textContent='Porque você ouve '+v.de.join(', '); li.children[1].append(por); return li;
-    }));
-    $('gl').replaceChildren(...itens.filter(Boolean));
-    $('gmsg').textContent=top.length?'Você pode gostar:':'Não encontrei esses artistas. Confira os nomes.';
+    for(const [i,f] of favs.entries()){
+      const itens=await Promise.all(filas[i].map(async a=>{
+        const m=(await deezer(`artist/${a.id}/top?limit=1`).catch(()=>({data:[]}))).data[0];
+        return m?item(m):null;
+      }));
+      const validos=itens.filter(Boolean);
+      if(!validos.length) continue;
+      const titulo=document.createElement('li');
+      titulo.className='sec'; titulo.textContent='Porque você ouve '+f.name;
+      grupos.push(titulo,...validos);
+    }
+    $('gl').replaceChildren(...grupos);
+    $('gmsg').textContent=grupos.length?'Você pode gostar:':'Não encontrei esses artistas. Confira os nomes.';
   }catch(e){$('gmsg').textContent=e.message}
   $('g').disabled=false;
 };
